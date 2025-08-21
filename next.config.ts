@@ -1,4 +1,14 @@
 import type { NextConfig } from "next";
+import withPWAInit from "next-pwa";
+
+const withPWA = withPWAInit({
+  dest: "public",
+  disable: process.env.NODE_ENV === "development",
+  register: true,
+  skipWaiting: true,
+  // Avoid precaching Next.js app router internal manifest which may 404 in prod
+  buildExcludes: [/app-build-manifest\.json$/],
+});
 
 const nextConfig: NextConfig = {
    env: {
@@ -6,4 +16,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withPWA(nextConfig);

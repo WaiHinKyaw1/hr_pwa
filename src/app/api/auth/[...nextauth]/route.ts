@@ -1,7 +1,15 @@
 
-import { AuthAPI } from "api/Auth";
+import { AuthAPI, LoginAPIRes } from "api/Auth";
 import NextAuth, { NextAuthOptions } from "next-auth";
+import type { User } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import type { AxiosError } from "axios";
+
+type AuthUser = LoginAPIRes["user"] & {
+  access_token: string;
+  id?: string | number;
+  name?: string;
+};
 
 const authOptions: NextAuthOptions = {
   providers: [
@@ -12,23 +20,26 @@ const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         try {
-          if ((credentials?.username, credentials?.password)) {
+          if (credentials?.username && credentials?.password) {
             const response = await AuthAPI.login({
               username: credentials?.username,
               password: credentials?.password,
             });
             if (!response?.data) throw new Error("Invalid response from server");
-            const user: any = {
+            const user: AuthUser = {
               ...response.data.user,
               access_token: response.data.token,
             };
             // Any object returned will be saved in `user` property of the JWT
-            return user;
+            return user as unknown as User;
           }
-        } catch (error: any) {
+          return null;
+        } catch (error: unknown) {
           // console.log(error.response.status, error.response.data?.message);
           // Return an object that will pass error information through to the client-side.
-          throw new Error(error.response.data?.message || JSON.stringify(error));
+          const err = error as AxiosError<{ message?: string }>;
+          const message = err.response?.data?.message || (error as Error).message || "Login failed";
+          throw new Error(message);
         }
       },
     }),
@@ -41,8 +52,8 @@ const authOptions: NextAuthOptions = {
     jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.username = (user as any).username;
-        token.name = (user as any).name;
+        token.username = (user as unknown as AuthUser).username;
+        token.name = (user as unknown as AuthUser).name;
         token.user = user;
       }
       return token;
