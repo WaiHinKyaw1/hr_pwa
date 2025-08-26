@@ -8,8 +8,8 @@ export interface LoginAPIRes {
 }
 
 export interface changePasswordAPIRes{
-    old_password : string,
+    current_password : string,
     new_password : string,
-    confirmed_password : string,
+    password_confirmation : string,
     message: string
 }

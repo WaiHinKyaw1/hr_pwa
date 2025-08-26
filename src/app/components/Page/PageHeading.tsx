@@ -1,0 +1,369 @@
+import {
+  Box,
+  Button,
+  FormControl,
+  FormHelperText,
+  IconButton,
+  InputAdornment,
+  Menu,
+  MenuItem,
+  OutlinedInput,
+  Stack,
+  Typography,
+  useTheme,
+} from "@mui/material";
+import Image from "next/image";
+import React, { ReactNode, useState } from "react";
+import SideMenu from "../SideMenu";
+import { LogoutConfirmation } from "../Confirmation";
+import { logout } from "api/Auth/AuthAPI";
+import { signOut } from "next-auth/react";
+import { errorHandler } from "utils";
+import { useRouter } from "next/navigation";
+import { FormDialog, FormLabel } from "../Form";
+import { Controller, SubmitHandler, useForm } from "react-hook-form";
+import { SnackbarDataType } from "../Message";
+import { AuthAPI } from "api/Auth";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
+interface PageHeaderProps {
+  children?: ReactNode;
+  title?: string;
+  visibleBack?: boolean;
+  onClickBack?: () => void;
+}
+type IFormInput = {
+  current_password: string;
+  new_password: string;
+  password_confirmation: string;
+};
+const OPTIONS = [
+  { label: "Profile", key: "profile", icon: "images/profile.png" },
+  {
+    label: "Change Password",
+    key: "change_password",
+    icon: "images/change_pass.png",
+  },
+  { label: "Logout", key: "logout", icon: "images/logout.png" },
+];
+const ITEM_HEIGHT = 48;
+const PageHeading = ({
+  children,
+  title,
+  visibleBack = false,
+  onClickBack,
+}: PageHeaderProps) => {
+  const theme = useTheme();
+  const router = useRouter();
+  const [openSideMenu, setOpenSideMenu] = useState(false);
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [changePassword, setChangePassword] = useState(false);
+  const [openOverlayLoading, setOpenOverlayLoading] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [snackbar, setSnackbar] = useState<SnackbarDataType>({ open: false });
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const handleToggle = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const {
+    control,
+    reset,
+    handleSubmit,
+    getValues,
+    formState: { errors },
+  } = useForm<IFormInput>();
+
+  const handleClickShowCurrentPassword = () =>
+    setShowCurrentPassword((prev) => !prev);
+  const handleClickShowNewPassword = () => setShowNewPassword((prev) => !prev);
+  const handleClickShowConfirmPassword = () =>
+    setShowConfirmPassword((prev) => !prev);
+
+  const closeMenu = () => {
+    setAnchorEl(null);
+  };
+  const handleLogOut = async () => {
+    try {
+      await logout();
+      await signOut({ redirect: false });
+      router.replace("/login");
+    } catch (err) {
+      errorHandler(err);
+    }
+  };
+  const onSubmit: SubmitHandler<IFormInput> = async (formData) => {
+    try {
+      setOpenOverlayLoading(true);
+      const reqData = {
+        current_password: formData.current_password,
+        new_password: formData.new_password,
+        password_confirmation: formData.password_confirmation,
+      };
+
+      const res = await AuthAPI.changePassword(reqData);
+      setOpenOverlayLoading(false);
+      setSnackbar({
+        open: true,
+        text: res.data.message,
+        type: "success",
+      });
+      reset({
+        current_password: "",
+        new_password: "",
+        password_confirmation: "",
+      });
+    } catch (error: any) {
+      setOpenOverlayLoading(false);
+      setSnackbar({
+        open: true,
+        text: JSON.stringify(error?.response?.data?.message || error),
+        type: "error",
+      });
+    }
+  };
+  return (
+    <Stack
+      direction="row"
+      alignItems="center"
+      justifyContent="space-between"
+      p={2}
+      sx={{ backgroundColor: "#fff" }}
+    >
+      <Box sx={{ display: "flex", alignItems: "center", gap: "15px" }}>
+        <IconButton onClick={() => setOpenSideMenu(true)}>
+          <Image
+            src="/images/burger-bar.png"
+            alt="sidebar"
+            width={30}
+            height={30}
+          />
+        </IconButton>
+
+        {visibleBack && (
+          <IconButton onClick={onClickBack}>
+            <Image
+              src="/icons/back.png"
+              alt="Back Icon"
+              width={20}
+              height={20}
+            />
+          </IconButton>
+        )}
+
+        <Typography sx={{ fontWeight: "bold", fontSize: "1.5rem" }}>
+          {title}
+        </Typography>
+
+        {children}
+      </Box>
+
+      <Box sx={{ display: "flex", alignItems: "center", gap: "18px" }}>
+        <Image
+          src="/icons/notification.png"
+          alt="Notification icon"
+          width={30}
+          height={30}
+        />
+
+        <Button onClick={handleToggle}>
+          <Image
+            style={{ borderRadius: "100px" }}
+            src={"/images/logo.png"}
+            alt="User Photo"
+            width={50}
+            height={50}
+          />
+          <Box>
+            <Typography
+              sx={{
+                color: theme.palette.primary.dark,
+                mb: "5px",
+                fontWeight: "bold",
+              }}
+            >
+              {/* {user?.name} */}
+            </Typography>
+            <Typography
+              sx={{
+                color: theme.palette.primary.dark,
+                fontSize: "13px",
+                opacity: 0.5,
+              }}
+            >
+              {/* {user?.role} */}
+            </Typography>
+          </Box>
+          <Image
+            src="/icons/dropdown.png"
+            alt="Dropdown Icon"
+            width={15}
+            height={15}
+            style={{
+              padding: 0,
+              transition: "transform 0.2s ease-in-out",
+              transform: anchorEl ? "rotate(180deg)" : "rotate(0deg)",
+              marginLeft: 15,
+            }}
+          />
+        </Button>
+
+        <Menu
+          anchorEl={anchorEl}
+          open={Boolean(anchorEl)}
+          onClose={closeMenu}
+          PaperProps={{
+            style: { maxHeight: ITEM_HEIGHT * 4.5, width: "20ch" },
+          }}
+        >
+          {OPTIONS.map((option) => (
+            <MenuItem
+              key={option.label}
+              onClick={() => {
+                closeMenu();
+                if (option.key === "logout") setLogoutConfirm(true);
+                // if (option.key === "profile") setProfile(true);
+                if (option.key === "change_password") setChangePassword(true);
+              }}
+            >
+              <Stack direction="row" alignItems="center" spacing={1}>
+                <Image
+                  src={`/${option.icon}`}
+                  width={17}
+                  height={17}
+                  alt={option.icon}
+                />
+                <Typography style={{ fontSize: 15 }}>{option.label}</Typography>
+              </Stack>
+            </MenuItem>
+          ))}
+        </Menu>
+      </Box>
+      <SideMenu open={openSideMenu} setOpen={setOpenSideMenu} />
+      {logoutConfirm && (
+        <LogoutConfirmation
+          open={logoutConfirm}
+          handleOnClose={() => setLogoutConfirm(false)}
+          handleLogout={handleLogOut}
+        />
+      )}
+      {changePassword && (
+        <FormDialog
+          title="Change your password"
+          onSubmit={handleSubmit(onSubmit)}
+          handleOnClose={() => setChangePassword(false)}
+          openOverlayLoading={openOverlayLoading}
+          snackbar={snackbar}
+          handleOnCloseSnackbar={() => setSnackbar({ open: false })}
+          formType="create"
+          open={true}
+          updateButtonText="Change Password"
+        >
+          <Stack spacing={1}>
+            <FormControl error={!!errors.current_password}>
+              <FormLabel>Current Password</FormLabel>
+              <Controller
+                control={control}
+                name="current_password"
+                rules={{ required: true }}
+                render={({ field }) => (
+                  <OutlinedInput
+                    type={showCurrentPassword ? "text" : "password"}
+                    value={field.value || ""}
+                    onChange={(e) => field.onChange(e.target.value)}
+                    error={!!errors["current_password"]}
+                    placeholder="Enter Current Password"
+                    endAdornment={
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={handleClickShowCurrentPassword}
+                          edge="end"
+                        >
+                          {showCurrentPassword ? (
+                            <VisibilityOff />
+                          ) : (
+                            <Visibility />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    }
+                  />
+                )}
+              />
+            </FormControl>
+            <FormControl error={!!errors.new_password}>
+              <FormLabel>New Password</FormLabel>
+              <Controller
+                control={control}
+                name="new_password"
+                rules={{ required: true }}
+                render={({ field }) => (
+                  <OutlinedInput
+                    type={showNewPassword ? "text" : "password"}
+                    value={field.value || ""}
+                    onChange={(e) => field.onChange(e.target.value)}
+                    error={!!errors["new_password"]}
+                    placeholder="Enter New Password"
+                    endAdornment={
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={handleClickShowNewPassword}
+                          edge="end"
+                        >
+                          {showNewPassword ? <VisibilityOff /> : <Visibility />}
+                        </IconButton>
+                      </InputAdornment>
+                    }
+                  />
+                )}
+              />
+            </FormControl>
+            <FormControl error={!!errors.password_confirmation}>
+              <FormLabel>Confirm Password</FormLabel>
+              <Controller
+                control={control}
+                name="password_confirmation"
+                rules={{
+                  required: true,
+                  validate: (val) =>
+                    val === getValues("new_password") ||
+                    "Passwords do not match",
+                }}
+                render={({ field }) => (
+                  <OutlinedInput
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={field.value || ""}
+                    onChange={(e) => field.onChange(e.target.value)}
+                    error={!!errors["password_confirmation"]}
+                    placeholder="Repeat New Password"
+                    endAdornment={
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={handleClickShowConfirmPassword}
+                          edge="end"
+                        >
+                          {showConfirmPassword ? (
+                            <VisibilityOff />
+                          ) : (
+                            <Visibility />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    }
+                  />
+                )}
+              />
+              {errors.password_confirmation && (
+                <FormHelperText>
+                  {errors.password_confirmation.message}
+                </FormHelperText>
+              )}
+            </FormControl>
+          </Stack>
+        </FormDialog>
+      )}
+    </Stack>
+  );
+};
+
+export default PageHeading;

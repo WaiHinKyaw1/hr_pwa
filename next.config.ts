@@ -4,7 +4,7 @@ import withPWAInit from "next-pwa";
 const withPWA = withPWAInit({
   dest: "public",
   disable: process.env.NODE_ENV === "development",
-  register: true,
+  register: false,
   skipWaiting: true,
   // Avoid precaching Next.js app router internal manifest which may 404 in prod
   buildExcludes: [/app-build-manifest\.json$/],
