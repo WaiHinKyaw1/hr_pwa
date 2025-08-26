@@ -25,6 +25,7 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { SnackbarDataType } from "../Message";
 import { AuthAPI } from "api/Auth";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
+import Profile from "../Profile";
 interface PageHeaderProps {
   children?: ReactNode;
   title?: string;
@@ -54,6 +55,7 @@ const PageHeading = ({
 }: PageHeaderProps) => {
   const theme = useTheme();
   const router = useRouter();
+  const [profile, setProfile] = useState(false);
   const [openSideMenu, setOpenSideMenu] = useState(false);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
   const [changePassword, setChangePassword] = useState(false);
@@ -222,7 +224,7 @@ const PageHeading = ({
               onClick={() => {
                 closeMenu();
                 if (option.key === "logout") setLogoutConfirm(true);
-                // if (option.key === "profile") setProfile(true);
+                if (option.key === "profile") setProfile(true);
                 if (option.key === "change_password") setChangePassword(true);
               }}
             >
@@ -362,6 +364,11 @@ const PageHeading = ({
           </Stack>
         </FormDialog>
       )}
+      {
+        profile && (
+          <Profile open={profile} handleOnClose={() => setProfile(false)} title={"Profile Information"} />
+        )
+      }
     </Stack>
   );
 };

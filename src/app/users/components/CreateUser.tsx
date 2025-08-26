@@ -163,7 +163,6 @@ const CreateUser = ({ open, onClose, onCreateSuccess }: CreateUserProps) => {
             rules={{ required: true }}
             render={({ field }) => (
               <OutlinedInput
-                type="password"
                 value={field.value || ""}
                 onChange={(e) => field.onChange(e.target.value)}
                 error={!!errors["password"]}

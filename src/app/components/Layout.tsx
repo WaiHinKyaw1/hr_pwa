@@ -14,7 +14,6 @@ const Layout = ({ children }: Props) => {
   const pathname = usePathname();
   const { status } = useUser();
   const router = useRouter();
-console.log(status);
   useEffect(() => {
     if (status == "unauthenticated" && pathname !== "/login" && !pathname.includes("/chk-inv/")) {
       router.replace("/login");

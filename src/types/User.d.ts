@@ -9,6 +9,10 @@ type User = {
     phone: string;
     email: string;
     is_active: boolean;
+    position:{
+        id: number;
+        name: string; 
+    }
     created_at: string | Date | null;
-  updated_at: string | Date | null;
+    updated_at: string | Date | null;
 }
