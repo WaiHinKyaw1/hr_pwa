@@ -45,8 +45,8 @@ export const ThreeDotOptions: ThreeDotMenuOptionType[] = [
     iconSrc: "/icons/true.png",
   },
   {
-    key: "update-password",
-    label: "Updae Password",
+    key: "reset-password",
+    label: "Reset Password",
     iconSrc: "/icons/password.png",
   },
 ];

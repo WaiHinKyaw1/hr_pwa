@@ -164,11 +164,11 @@ const UpdateUser = ({
           />
         </FormControl>
         <FormControl error={!!errors.userName}>
-          <FormLabel required={false}>User Name</FormLabel>
+          <FormLabel required={true}>User Name</FormLabel>
           <Controller
             control={control}
             name="userName"
-            rules={{ required: false }}
+            rules={{ required: true }}
             render={({ field }) => (
               <OutlinedInput
                 value={field.value || ""}
@@ -179,11 +179,11 @@ const UpdateUser = ({
           />
         </FormControl>
         <FormControl error={!!errors["email"]}>
-          <FormLabel required={false}>Email</FormLabel>
+          <FormLabel required={true}>Email</FormLabel>
           <Controller
             control={control}
             name="email"
-            rules={{ required: false }}
+            rules={{ required: true }}
             render={({ field }) => (
               <OutlinedInput
                 value={field.value || ""}
@@ -295,11 +295,11 @@ const UpdateUser = ({
           />
         </FormControl>
         <FormControl error={!!errors["address"]}>
-          <FormLabel required={false}>Address</FormLabel>
+          <FormLabel required={true}>Address</FormLabel>
           <Controller
             control={control}
             name="address"
-            rules={{ required: false }}
+            rules={{ required: true }}
             render={({ field }) => (
               <OutlinedInput
                 value={field.value || ""}
@@ -310,11 +310,11 @@ const UpdateUser = ({
           />
         </FormControl>
         <FormControl error={!!errors["phone"]}>
-          <FormLabel required={false}>Phone</FormLabel>
+          <FormLabel required={true}>Phone</FormLabel>
           <Controller
             control={control}
             name="phone"
-            rules={{ required: false }}
+            rules={{ required: true }}
             render={({ field }) => (
               <OutlinedInput
                 value={field.value || ""}
