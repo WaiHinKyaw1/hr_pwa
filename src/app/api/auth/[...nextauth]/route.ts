@@ -26,12 +26,16 @@ const authOptions: NextAuthOptions = {
               password: credentials?.password,
             });
             if (!response?.data) throw new Error("Invalid response from server");
-            const user: AuthUser = {
-              ...response.data.user,
+            const user = response.data.user;
+            if (!user.is_active) {
+          throw new Error("Your account is inactive. Please contact admin.");
+        }
+            const authUser: AuthUser = {
+              ...user,
               access_token: response.data.token,
             };
             // Any object returned will be saved in `user` property of the JWT
-            return user as unknown as User;
+            return authUser as unknown as User;
           }
           return null;
         } catch (error: unknown) {

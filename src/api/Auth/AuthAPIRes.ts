@@ -1,6 +1,7 @@
 
 export interface LoginAPIRes {
   user: {
+    is_active: boolean;
     username: string;
     password: string;
   }
