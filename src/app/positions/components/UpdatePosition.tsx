@@ -35,9 +35,9 @@ const UpdatePosition = ({
     open: false,
   });
 
-  // Fetch the position details for editing
+  
   const {
-    data: Position,
+    data: position,
     isLoading: isLoadingPosition,
     mutate,
   } = useSWR(
@@ -62,12 +62,12 @@ const UpdatePosition = ({
     formState: { errors },
   } = useForm<IFormInput>();
 
-  // Pre-fill form fields when Position data is loaded
+  
   useEffect(() => {
-    if (Position) {
-      reset({ name: Position.name });
+    if (position) {
+      reset({ name: position.name });
     }
-  }, [Position, reset]);
+  }, [position, reset]);
 
   const onSubmit: SubmitHandler<IFormInput> = async (formData) => {
     try {
@@ -76,7 +76,7 @@ const UpdatePosition = ({
 
         const reqData: UpdatePositionAPIReq = {
           name: formData.name,
-          is_active: Position?.is_active ?? true, // preserve state
+          is_active: position?.is_active ?? true, 
         };
 
         const res = await PositionAPI.update(id, reqData);
@@ -103,46 +103,35 @@ const UpdatePosition = ({
   };
 
   return (
-   <FormDialog
-  title="Update Position"
-  onSubmit={handleSubmit(onSubmit)}
-  handleOnClose={onClose}
-  openOverlayLoading={openOverlayLoading}
-  snackbar={snackbar}
-  handleOnCloseSnackbar={() => setSnackbar({ open: false })}
-  formType="update"
-  open={open}
-  openLoading={isLoadingPosition}
->
-  <Stack spacing={1}>
-    <FormControl error={!!errors.name}>
-      <FormLabel>Name</FormLabel>
-      <Controller
-        control={control}
-        name="name"
-        rules={{
-          required: "Name is required",
-          validate: value =>
-            Position && value.trim() === Position.name.trim()
-              ? "New name must be different from the previous name"
-              : true,
-        }}
-        render={({ field }) => (
-          <OutlinedInput
-            value={field.value || ""}
-            onChange={(e) => field.onChange(e.target.value)}
-            error={!!errors["name"]}
+    <FormDialog
+      title="Update Position"
+      onSubmit={handleSubmit(onSubmit)}
+      handleOnClose={onClose}
+      openOverlayLoading={openOverlayLoading}
+      snackbar={snackbar}
+      handleOnCloseSnackbar={() => setSnackbar({ open: false })}
+      formType="update"
+      open={open}
+      openLoading={isLoadingPosition}
+    >
+      <Stack spacing={1}>
+        <FormControl>
+          <FormLabel>Name</FormLabel>
+          <Controller
+            control={control}
+            name="name"
+            rules={{ required: true }}
+            render={({ field }) => (
+              <OutlinedInput
+                value={field.value || ""}
+                onChange={(e) => field.onChange(e.target.value)}
+                error={!!errors["name"]}
+              />
+            )}
           />
-        )}
-      />
-      {errors.name && (
-        <span style={{ color: "#d32f2f", fontSize: 13 }}>
-          {errors.name.message}
-        </span>
-      )}
-    </FormControl>
-  </Stack>
-</FormDialog>
+        </FormControl>
+      </Stack>
+    </FormDialog>
   );
 };
 
