@@ -33,7 +33,7 @@ export const sideMenus: SideMenu[] = [
     href: "/attendances",
   },
 ];
-export const ThreeDotOptions: ThreeDotMenuOptionType[] = [
+export const ThreeDotOptions = (isActive: boolean): ThreeDotMenuOptionType[] => [
   {
     key: "edit",
     label: "Edit",
@@ -41,15 +41,16 @@ export const ThreeDotOptions: ThreeDotMenuOptionType[] = [
   },
   {
     key: "activation",
-    label: "Active",
-    iconSrc: "/icons/true.png",
+    label: isActive ? "inActive" : "Active", 
+    iconSrc: isActive ? "/icons/inActive.png" : "/icons/true.png",
   },
   {
     key: "reset-password",
     label: "Reset Password",
-    iconSrc: "/icons/password.png",
+    iconSrc: "/icons/reset-password.png",
   },
 ];
+
 export const Genders = [
   { value: "male", label: "Male" },
   { value: "female", label: "Female" },
