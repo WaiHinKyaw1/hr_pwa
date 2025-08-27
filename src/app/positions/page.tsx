@@ -94,7 +94,7 @@ const PositionList = () => {
   });
 
   const {
-    data: Positions,
+    data: positions,
     isLoading: gettingPositions,
     mutate,
   } = useSWR("/api/positions", () => {
@@ -109,12 +109,12 @@ const PositionList = () => {
   });
 
   const tableData = useMemo(() => {
-    if (!Positions) return [];
+    if (!positions) return [];
     const keyword = search.toLowerCase();
-    return Positions.filter((position) =>
+    return positions.filter((position) =>
       position.name.toLowerCase().includes(keyword)
     );
-  }, [Positions, search]);
+  }, [positions, search]);
 
   const handleOnClickMenuItem = async (
     key: string,
