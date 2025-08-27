@@ -26,6 +26,7 @@ import { SnackbarDataType } from "../Message";
 import { AuthAPI } from "api/Auth";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import Profile from "../Profile";
+import { Loading, OverlayLoading } from "../Loading";
 interface PageHeaderProps {
   children?: ReactNode;
   title?: string;
@@ -87,11 +88,15 @@ const PageHeading = ({
   };
   const handleLogOut = async () => {
     try {
+      setLogoutConfirm(false);
+      setOpenOverlayLoading(true);
       await logout();
       await signOut({ redirect: false });
       router.replace("/login");
     } catch (err) {
       errorHandler(err);
+    } finally {
+      setOpenOverlayLoading(false);
     }
   };
   const onSubmit: SubmitHandler<IFormInput> = async (formData) => {
@@ -115,6 +120,9 @@ const PageHeading = ({
         newPassword: "",
         passwordConfirmation: "",
       });
+      await logout();
+      await signOut({ redirect: false });
+      router.replace("/login");
     } catch (error: any) {
       setOpenOverlayLoading(false);
       setSnackbar({
@@ -124,6 +132,9 @@ const PageHeading = ({
       });
     }
   };
+  if (openOverlayLoading) {
+    return <OverlayLoading />;
+  }
   return (
     <Stack
       direction="row"
@@ -241,6 +252,7 @@ const PageHeading = ({
           ))}
         </Menu>
       </Box>
+
       <SideMenu open={openSideMenu} setOpen={setOpenSideMenu} />
       {logoutConfirm && (
         <LogoutConfirmation
@@ -364,11 +376,13 @@ const PageHeading = ({
           </Stack>
         </FormDialog>
       )}
-      {
-        profile && (
-          <Profile open={profile} handleOnClose={() => setProfile(false)} title={"Profile Information"} />
-        )
-      }
+      {profile && (
+        <Profile
+          open={profile}
+          handleOnClose={() => setProfile(false)}
+          title={"Profile Information"}
+        />
+      )}
     </Stack>
   );
 };
