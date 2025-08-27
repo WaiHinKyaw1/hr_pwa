@@ -47,7 +47,7 @@ export const ThreeDotOptions = (isActive: boolean): ThreeDotMenuOptionType[] => 
   },
   {
     key: "activation",
-    label: isActive ? "inActive" : "Active", 
+    label: isActive ? "Inactive" : "Active", 
     iconSrc: isActive ? "/icons/inActive.png" : "/icons/true.png",
   },
   {
