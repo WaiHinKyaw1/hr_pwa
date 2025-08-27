@@ -30,6 +30,7 @@ interface TableProps {
   openLoading?: boolean;
   visiblePagination?: boolean;
   handleCheckbox?: () => void;
+  scrollHeight?: string;
 }
 
 export default function Table({
@@ -41,6 +42,7 @@ export default function Table({
   totalLength = 0,
   openLoading,
   visiblePagination = true,
+  scrollHeight,
 }: TableProps) {
   const [isClient, setIsClient] = useState(false);
 
@@ -51,7 +53,7 @@ export default function Table({
   if (!isClient) return null;
   return (
     <Box>
-      <TableContainer {...tableContainer} style={{ maxHeight: "70vh", ...tableContainer?.style }}>
+      <TableContainer {...tableContainer} style={{ maxHeight: scrollHeight||"90vh", overflow: "auto",  ...tableContainer?.style }}>
         <MUITable>
           <TableHead>
             <TableRow>

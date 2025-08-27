@@ -30,8 +30,10 @@ import UpdatePosition from "./components/UpdatePosition";
 import { errorHandler } from "utils/ErrorHandler";
 import Image from "next/image";
 
-
-const PositionThreeDotOptions = (isActive: boolean): ThreeDotMenuOptionType[] => [
+// Dynamic PositionThreeDotOptions function - exactly like User
+const PositionThreeDotOptions = (
+  isActive: boolean
+): ThreeDotMenuOptionType[] => [
   {
     key: "edit",
     label: "Edit",
@@ -110,11 +112,10 @@ const PositionList = () => {
     if (!Positions) return [];
     const keyword = search.toLowerCase();
     return Positions.filter((position) =>
-      position.name.toLowerCase().includes(keyword) 
+      position.name.toLowerCase().includes(keyword)
     );
   }, [Positions, search]);
 
- 
   const handleOnClickMenuItem = async (
     key: string,
     id: number,
@@ -187,64 +188,84 @@ const PositionList = () => {
       handleOnCloseSnackbar={() => setSnackbar({ open: false })}
     >
       <PageHeading title="Position"></PageHeading>
-      <PageContentWrapper>
-        <PageContentHeaderBar>
-          <PageContentHeaderText>Position Listing</PageContentHeaderText>
-          <AddButton onClick={() => setCreateForm({ open: true })} />
-        </PageContentHeaderBar>
-        <Box sx={{ width: "250px", mb: 2 }}>
-          <OutlinedInput
-            fullWidth
-            placeholder="Search..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            startAdornment={
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            }
-          />
-        </Box>
-        <Table
-          headerData={tableHeaderData}
-          totalLength={tableData?.length}
-          openLoading={showTableLoading}
-          page={page}
-          onChangePage={(newPage: number) => setPage(newPage)}
-        >
-          {paginatedData.map((rowData, index) => (
-            <TableRow key={rowData.id}>
-              <TableCell align="right">{getTableRowNo(page, index)}</TableCell>
-              <TableCell>{rowData.name}</TableCell>
-              <TableCell>
-                {rowData.is_active ? (
-                  <Image
-                    src="/icons/true.png"
-                    alt="Active"
-                    width={20}
-                    height={20}
-                  />
-                ) : (
-                  <Image
-                    src="/icons/inActive.png"
-                    alt="Inactive"
-                    width={20}
-                    height={20}
-                  />
-                )}
-              </TableCell>
-              <TableCell>
-                <ThreeDotMenu
-                  options={PositionThreeDotOptions(rowData.is_active)}
-                  onClickMenuItem={(key) =>
-                    handleOnClickMenuItem(key, rowData.id, rowData.is_active)
-                  }
-                />
-              </TableCell>
-            </TableRow>
-          ))}
-        </Table>
-      </PageContentWrapper>
+      <Box
+      // sx={{
+      //   minHeight: "100vh",
+      //   display: "flex",
+      //   flexDirection: "column",
+      //   bgcolor: "primary.main",
+      //   position: "fixed"
+      // }}
+      >
+        {/* <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}> */}
+        <PageContentWrapper>
+          <PageContentHeaderBar>
+            <PageContentHeaderText>Position Listing</PageContentHeaderText>
+            <AddButton onClick={() => setCreateForm({ open: true })} />
+          </PageContentHeaderBar>
+          <Box sx={{ width: "250px", mb: 2 }}>
+            <OutlinedInput
+              fullWidth
+              placeholder="Search..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              startAdornment={
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              }
+            />
+          </Box>
+          {/* <Box sx={{height: "70vh", overflow: "auto", bgcolor: "secondary.main" }}> */}
+            <Table
+              headerData={tableHeaderData}
+              totalLength={tableData?.length}
+              openLoading={showTableLoading}
+              page={page}
+              onChangePage={(newPage: number) => setPage(newPage)}
+              scrollHeight="60vh"
+            >
+              {paginatedData.map((rowData, index) => (
+                <TableRow key={rowData.id}>
+                  <TableCell align="right" sx={{py: 0.5}}>
+                    {getTableRowNo(page, index)}
+                  </TableCell>
+                  <TableCell sx={{py: 0.5}}>{rowData.name}</TableCell>
+                  <TableCell sx={{py: 0.5}}>
+                    {rowData.is_active ? (
+                      <Image
+                        src="/icons/true.png"
+                        alt="Active"
+                        width={20}
+                        height={20}
+                      />
+                    ) : (
+                      <Image
+                        src="/icons/inActive.png"
+                        alt="Inactive"
+                        width={20}
+                        height={20}
+                      />
+                    )}
+                  </TableCell>
+                  <TableCell sx={{py: 0.5}}>
+                    <ThreeDotMenu
+                      options={PositionThreeDotOptions(rowData.is_active)}
+                      onClickMenuItem={(key) =>
+                        handleOnClickMenuItem(
+                          key,
+                          rowData.id,
+                          rowData.is_active
+                        )
+                      }
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </Table>
+          {/* </Box> */}
+        </PageContentWrapper>
+      </Box>
 
       <CreatePosition
         open={createForm.open}
