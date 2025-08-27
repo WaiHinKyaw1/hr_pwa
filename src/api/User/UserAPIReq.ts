@@ -20,5 +20,7 @@ export type UpdateUserAPIReq = {
  address: string;
  phone: string;
  email: string;
-
+};
+export type ResetPasswordAPIReq = {
+  new_password: string;
 };

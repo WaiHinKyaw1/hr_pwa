@@ -33,9 +33,9 @@ interface PageHeaderProps {
   onClickBack?: () => void;
 }
 type IFormInput = {
-  current_password: string;
-  new_password: string;
-  password_confirmation: string;
+  currentPassword: string;
+  newPassword: string;
+  passwordConfirmation: string;
 };
 const OPTIONS = [
   { label: "Profile", key: "profile", icon: "images/profile.png" },
@@ -98,9 +98,9 @@ const PageHeading = ({
     try {
       setOpenOverlayLoading(true);
       const reqData = {
-        current_password: formData.current_password,
-        new_password: formData.new_password,
-        password_confirmation: formData.password_confirmation,
+        current_password: formData.currentPassword,
+        new_password: formData.newPassword,
+        password_confirmation: formData.passwordConfirmation,
       };
 
       const res = await AuthAPI.changePassword(reqData);
@@ -111,9 +111,9 @@ const PageHeading = ({
         type: "success",
       });
       reset({
-        current_password: "",
-        new_password: "",
-        password_confirmation: "",
+        currentPassword: "",
+        newPassword: "",
+        passwordConfirmation: "",
       });
     } catch (error: any) {
       setOpenOverlayLoading(false);
@@ -262,18 +262,18 @@ const PageHeading = ({
           updateButtonText="Change Password"
         >
           <Stack spacing={1}>
-            <FormControl error={!!errors.current_password}>
+            <FormControl error={!!errors.currentPassword}>
               <FormLabel>Current Password</FormLabel>
               <Controller
                 control={control}
-                name="current_password"
+                name="currentPassword"
                 rules={{ required: true }}
                 render={({ field }) => (
                   <OutlinedInput
                     type={showCurrentPassword ? "text" : "password"}
                     value={field.value || ""}
                     onChange={(e) => field.onChange(e.target.value)}
-                    error={!!errors["current_password"]}
+                    error={!!errors["currentPassword"]}
                     placeholder="Enter Current Password"
                     endAdornment={
                       <InputAdornment position="end">
@@ -293,18 +293,18 @@ const PageHeading = ({
                 )}
               />
             </FormControl>
-            <FormControl error={!!errors.new_password}>
+            <FormControl error={!!errors.newPassword}>
               <FormLabel>New Password</FormLabel>
               <Controller
                 control={control}
-                name="new_password"
+                name="newPassword"
                 rules={{ required: true }}
                 render={({ field }) => (
                   <OutlinedInput
                     type={showNewPassword ? "text" : "password"}
                     value={field.value || ""}
                     onChange={(e) => field.onChange(e.target.value)}
-                    error={!!errors["new_password"]}
+                    error={!!errors["newPassword"]}
                     placeholder="Enter New Password"
                     endAdornment={
                       <InputAdornment position="end">
@@ -320,15 +320,15 @@ const PageHeading = ({
                 )}
               />
             </FormControl>
-            <FormControl error={!!errors.password_confirmation}>
+            <FormControl error={!!errors.passwordConfirmation}>
               <FormLabel>Confirm Password</FormLabel>
               <Controller
                 control={control}
-                name="password_confirmation"
+                name="passwordConfirmation"
                 rules={{
                   required: true,
                   validate: (val) =>
-                    val === getValues("new_password") ||
+                    val === getValues("newPassword") ||
                     "Passwords do not match",
                 }}
                 render={({ field }) => (
@@ -336,7 +336,7 @@ const PageHeading = ({
                     type={showConfirmPassword ? "text" : "password"}
                     value={field.value || ""}
                     onChange={(e) => field.onChange(e.target.value)}
-                    error={!!errors["password_confirmation"]}
+                    error={!!errors["passwordConfirmation"]}
                     placeholder="Repeat New Password"
                     endAdornment={
                       <InputAdornment position="end">
@@ -355,9 +355,9 @@ const PageHeading = ({
                   />
                 )}
               />
-              {errors.password_confirmation && (
+              {errors.passwordConfirmation && (
                 <FormHelperText>
-                  {errors.password_confirmation.message}
+                  {errors.passwordConfirmation.message}
                 </FormHelperText>
               )}
             </FormControl>

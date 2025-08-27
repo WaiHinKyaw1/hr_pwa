@@ -52,7 +52,6 @@ const SideMenu = ({ open, setOpen }: Props) => {
       .filter(Boolean);
   }, [search]);
 
-
   return (
     <Drawer
       onClose={() => setOpen(false)}

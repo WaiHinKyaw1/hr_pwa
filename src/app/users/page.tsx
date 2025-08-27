@@ -1,5 +1,11 @@
 "use client";
-import { TableCell, TableRow } from "@mui/material";
+import {
+  Box,
+  InputAdornment,
+  OutlinedInput,
+  TableCell,
+  TableRow,
+} from "@mui/material";
 import React, { useMemo, useState } from "react";
 import useSWR from "swr";
 import {
@@ -17,9 +23,12 @@ import { UserAPI, UserDetailAPIRes, UserListAPIRes } from "api/User";
 import { getTableRowNo, paginateArr } from "utils";
 import PageWrapper from "app/components/Page/PageWrapper";
 import { ThreeDotOptions } from "data";
+import SearchIcon from "@mui/icons-material/Search";
 import CreateUser from "./components/CreateUser";
 import { errorHandler } from "utils/ErrorHandler";
 import UpdateUser from "./components/UpdateUser";
+import ResetPassword from "./components/ResetPassword";
+import Image from "next/image";
 
 const tableHeaderData: TableHeaderDataType[] = [
   {
@@ -31,6 +40,12 @@ const tableHeaderData: TableHeaderDataType[] = [
   },
   {
     text: "Name",
+    style: {
+      width: "20%",
+    },
+  },
+  {
+    text: "User Name",
     style: {
       width: "20%",
     },
@@ -60,6 +75,12 @@ const tableHeaderData: TableHeaderDataType[] = [
     },
   },
   {
+    text: "Status",
+    style: {
+      width: "10%",
+    },
+  },
+  {
     text: "Action",
     style: {
       width: "10%",
@@ -78,6 +99,11 @@ const UserList = () => {
     id?: number | null;
   }>({ open: false });
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [resetPasswordForm, setResetPasswordForm] = useState<{
+    open: boolean;
+    id?: number | null;
+  }>({ open: false });
   const [openOverlayLoading, setOverlayLoading] = useState(false);
   const [snackbar, setSnackbar] = useState<SnackbarDataType>({
     open: false,
@@ -97,17 +123,46 @@ const UserList = () => {
     });
   });
 
-  const tableData = useMemo(() => {
-    return Users || [];
-  }, [Users]);
+  const filteredData = useMemo(() => {
+    if (!Users) return [];
+    const keyword = search.toLowerCase();
+    return Users.filter(
+      (user) =>
+        user.name.toLowerCase().includes(keyword) ||
+        user.username.toLowerCase().includes(keyword)
+    );
+  }, [Users, search]);
 
-  const handleOnClickMenuItem = (key: string, id: number) => {
+  const handleOnClickMenuItem = async (
+    key: string,
+    id: number,
+    isActive: boolean
+  ) => {
     if (key === "edit") {
       setUpdateForm({ open: true, id });
     } else if (key === "activation") {
-      // setDelConf({ open: true, id: id, name });
-    } else if (key === "update-password") {
-      // Navigate to the view route with the ID
+      try {
+        setOverlayLoading(true);
+        const response = await UserAPI.toggleStatus(id, !isActive);
+        await mutate(
+          (data) =>
+            data?.map((u) =>
+              u.id === id ? { ...u, is_active: !u.is_active } : u
+            ),
+          { revalidate: false }
+        );
+        setSnackbar({
+          open: true,
+          text: response.data.message,
+          type: "success",
+        });
+      } catch (error) {
+        errorHandler(error);
+      } finally {
+        setOverlayLoading(false);
+      }
+    } else if (key === "reset-password") {
+      setResetPasswordForm({ open: true, id });
     }
   };
 
@@ -134,8 +189,8 @@ const UserList = () => {
     }
   };
   const paginatedData: UserListAPIRes[] = useMemo(
-    () => paginateArr({ data: tableData || [], pageNo: page }),
-    [tableData, page]
+    () => paginateArr({ data: filteredData || [], pageNo: page }),
+    [filteredData, page]
   );
 
   const showTableLoading = gettingUsers;
@@ -152,9 +207,22 @@ const UserList = () => {
           <PageContentHeaderText>User Listing</PageContentHeaderText>
           <AddButton onClick={() => setCreateForm({ open: true })} />
         </PageContentHeaderBar>
+        <Box sx={{ width: "250px", mb: 2 }}>
+          <OutlinedInput
+            fullWidth
+            placeholder="Search..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            startAdornment={
+              <InputAdornment position="start">
+                <SearchIcon />
+              </InputAdornment>
+            }
+          />
+        </Box>
         <Table
           headerData={tableHeaderData}
-          totalLength={tableData?.length}
+          totalLength={filteredData?.length}
           openLoading={showTableLoading}
           page={page}
           onChangePage={(newPage) => setPage(newPage)}
@@ -163,15 +231,33 @@ const UserList = () => {
             <TableRow key={rowData.id}>
               <TableCell align="right">{getTableRowNo(page, index)}</TableCell>
               <TableCell>{rowData.name}</TableCell>
+              <TableCell>{rowData.username}</TableCell>
               <TableCell>{rowData.user_role}</TableCell>
               <TableCell>{rowData.position?.name}</TableCell>
               <TableCell>{rowData.address}</TableCell>
               <TableCell>{rowData.phone}</TableCell>
+              <TableCell align="center">
+                {rowData.is_active ? (
+                  <Image
+                    src="/icons/true.png"
+                    alt="active"
+                    width={16}
+                    height={16}
+                  />
+                ) : (
+                  <Image
+                    src="/icons/inActive.png"
+                    alt="inActive"
+                    width={16}
+                    height={16}
+                  />
+                )}
+              </TableCell>
               <TableCell>
                 <ThreeDotMenu
-                  options={ThreeDotOptions}
+                  options={ThreeDotOptions(rowData.is_active)}
                   onClickMenuItem={(key) =>
-                    handleOnClickMenuItem(key, rowData.id)
+                    handleOnClickMenuItem(key, rowData.id, rowData.is_active)
                   }
                 />
               </TableCell>
@@ -188,6 +274,12 @@ const UserList = () => {
         id={updateForm.id}
         open={updateForm.open}
         onClose={() => setUpdateForm({ open: false })}
+        onUpdateSuccess={handleOnUpdateSuccess}
+      />
+      <ResetPassword
+        id={resetPasswordForm.id}
+        open={resetPasswordForm.open}
+        onClose={() => setResetPasswordForm({ open: false })}
         onUpdateSuccess={handleOnUpdateSuccess}
       />
     </PageWrapper>

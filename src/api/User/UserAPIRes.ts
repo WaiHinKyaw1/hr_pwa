@@ -18,3 +18,7 @@ export type DeleteUserAPIRes = {
   id: number;
   message: string;
 };
+export type ResetPasswordAPIRes = {
+  id: number;
+  message: string;
+};
