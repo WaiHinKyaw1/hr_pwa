@@ -1,0 +1,196 @@
+"use client";
+
+import { TableCell, TableRow } from "@mui/material";
+import React, { useMemo, useState } from "react";
+import useSWR from "swr";
+import {
+  AddButton,
+  PageContentHeaderBar,
+  PageContentHeaderText,
+  PageContentWrapper,
+  PageHeading,
+  SnackbarDataType,
+  Table,
+  TableHeaderDataType,
+  ThreeDotMenu,
+} from "app/components";
+import { PositionAPI, PositionDetailsAPIRes, PositionListAPIRes } from "api";
+import { getTableRowNo, paginateArr } from "utils";
+import PageWrapper from "app/components/Page/PageWrapper";
+import { ThreeDotMenuOptionType } from "app/components";
+import CreatePosition from "./components/CreatePosition";
+import UpdatePosition from "./components/UpdatePosition";
+import { errorHandler } from "utils/ErrorHandler";
+
+const PositionMenuOptions: ThreeDotMenuOptionType[] = [
+  {
+    key: "edit",
+    label: "Edit",
+    iconSrc: "/icons/edit.png",
+  },
+  {
+    key: "activation",
+    label: "Active",
+    iconSrc: "/icons/true.png",
+  },
+  // No reset-password option
+];
+
+const tableHeaderData: TableHeaderDataType[] = [
+  {
+    text: "No.",
+    style: {
+      textAlign: "right",
+      width: 45,
+    },
+  },
+  {
+    text: "Position",
+    style: {
+      width: "60%",
+    },
+  },
+  {
+    text: "Status",
+    style: {
+      width: "30%",
+    },
+  },
+  {
+    text: "Action",
+    style: {
+      width: "10%",
+    },
+  },
+];
+
+const PositionList = () => {
+  const [createForm, setCreateForm] = useState<{
+    open: boolean;
+  }>({
+    open: false,
+  });
+
+  const [updateForm, setUpdateForm] = useState<{
+    open: boolean;
+    id?: number | null;
+  }>({ open: false });
+
+  const [page, setPage] = useState(1);
+  const [openOverlayLoading, setOverlayLoading] = useState(false);
+  const [snackbar, setSnackbar] = useState<SnackbarDataType>({
+    open: false,
+  });
+
+  const {
+    data: Positions,
+    isLoading: gettingPositions,
+    mutate,
+  } = useSWR("/api/positions", () => {
+    return new Promise<PositionListAPIRes[]>(async (resolve, reject) => {
+      try {
+        const response = await PositionAPI.getList();
+        return resolve(response.data);
+      } catch (error) {
+        return reject(error);
+      }
+    });
+  });
+
+  const tableData = useMemo(() => {
+    return Positions || [];
+  }, [Positions]);
+
+  const handleOnClickMenuItem = (key: string, id: number) => {
+    if (key === "edit") {
+      setUpdateForm({ open: true, id });
+    } else if (key === "activation") {
+      // Handle activation/deactivation toggle
+    }
+  };
+
+  const handleOnCreateSuccess = async (newPosition: PositionDetailsAPIRes) => {
+    setOverlayLoading(true);
+    try {
+      await mutate((data) => (data ? [...data, newPosition] : [newPosition]), {
+        revalidate: false,
+      });
+    } catch (error) {
+      errorHandler(error);
+    } finally {
+      setOverlayLoading(false);
+    }
+  };
+
+  const handleOnUpdateSuccess = async (updatedPosition: PositionDetailsAPIRes) => {
+    try {
+      await mutate(
+        (data) => data?.map((d) => (d.id == updatedPosition.id ? updatedPosition : d)),
+        { revalidate: false }
+      );
+    } catch (error) {
+      errorHandler(error);
+    }
+  };
+
+  const paginatedData: PositionListAPIRes[] = useMemo(
+    () => paginateArr({ data: tableData || [], pageNo: page }),
+    [tableData, page]
+  );
+
+  const showTableLoading = gettingPositions;
+
+  return (
+    <PageWrapper
+      openOverlayLoading={openOverlayLoading}
+      snackbar={snackbar}
+      handleOnCloseSnackbar={() => setSnackbar({ open: false })}
+    >
+      <PageHeading title="Position"></PageHeading>
+      <PageContentWrapper>
+        <PageContentHeaderBar>
+          <PageContentHeaderText>Position Listing</PageContentHeaderText>
+          <AddButton onClick={() => setCreateForm({ open: true })} />
+        </PageContentHeaderBar>
+        <Table
+          headerData={tableHeaderData}
+          totalLength={tableData?.length}
+          openLoading={showTableLoading}
+          page={page}
+          onChangePage={(newPage) => setPage(newPage)}
+        >
+          {paginatedData.map((rowData, index) => (
+            <TableRow key={rowData.id}>
+              <TableCell align="right">{getTableRowNo(page, index)}</TableCell>
+              <TableCell>{rowData.name}</TableCell>
+              <TableCell>{rowData.is_active ? "Active" : "Inactive"}</TableCell>
+              <TableCell>
+                <ThreeDotMenu
+                  options={PositionMenuOptions}
+                  onClickMenuItem={(key) =>
+                    handleOnClickMenuItem(key, rowData.id)
+                  }
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </Table>
+      </PageContentWrapper>
+
+      <CreatePosition
+        open={createForm.open}
+        onClose={() => setCreateForm({ open: false })}
+        onCreateSuccess={handleOnCreateSuccess}
+      />
+
+      <UpdatePosition
+        id={updateForm.id}
+        open={updateForm.open}
+        onClose={() => setUpdateForm({ open: false })}
+        onUpdateSuccess={handleOnUpdateSuccess}
+      />
+    </PageWrapper>
+  );
+};
+
+export default PositionList;
