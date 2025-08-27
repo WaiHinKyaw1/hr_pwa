@@ -17,10 +17,24 @@ import {
 import { PositionAPI, PositionDetailsAPIRes, PositionListAPIRes } from "api";
 import { getTableRowNo, paginateArr } from "utils";
 import PageWrapper from "app/components/Page/PageWrapper";
-import { PositionMenuOptions } from "data";
+import { ThreeDotMenuOptionType } from "app/components";
 import CreatePosition from "./components/CreatePosition";
 import UpdatePosition from "./components/UpdatePosition";
 import { errorHandler } from "utils/ErrorHandler";
+
+const PositionMenuOptions: ThreeDotMenuOptionType[] = [
+  {
+    key: "edit",
+    label: "Edit",
+    iconSrc: "/icons/edit.png",
+  },
+  {
+    key: "activation",
+    label: "Active",
+    iconSrc: "/icons/true.png",
+  },
+  // No reset-password option
+];
 
 const tableHeaderData: TableHeaderDataType[] = [
   {
@@ -56,7 +70,7 @@ const PositionList = () => {
   }>({
     open: false,
   });
-  
+
   const [updateForm, setUpdateForm] = useState<{
     open: boolean;
     id?: number | null;
@@ -92,7 +106,6 @@ const PositionList = () => {
       setUpdateForm({ open: true, id });
     } else if (key === "activation") {
       // Handle activation/deactivation toggle
-
     }
   };
 
@@ -150,9 +163,7 @@ const PositionList = () => {
             <TableRow key={rowData.id}>
               <TableCell align="right">{getTableRowNo(page, index)}</TableCell>
               <TableCell>{rowData.name}</TableCell>
-              <TableCell>
-                {rowData.is_active ? "Active" : "Inactive"}
-              </TableCell>
+              <TableCell>{rowData.is_active ? "Active" : "Inactive"}</TableCell>
               <TableCell>
                 <ThreeDotMenu
                   options={PositionMenuOptions}

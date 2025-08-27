@@ -56,19 +56,7 @@ export const ThreeDotOptions: ThreeDotMenuOptionType[] = [
     iconSrc: "/icons/password.png",
   },
 ];
-export const PositionMenuOptions: ThreeDotMenuOptionType[] = [
-  {
-    key: "edit",
-    label: "Edit",
-    iconSrc: "/icons/edit.png",
-  },
-  {
-    key: "activation",
-    label: "Active",
-    iconSrc: "/icons/true.png",
-  },
-  // No reset-password option
-];
+
 export const Genders = [
   { value: "male", label: "Male" },
   { value: "female", label: "Female" },
