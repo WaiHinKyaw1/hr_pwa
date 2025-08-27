@@ -10,15 +10,21 @@ export interface SideMenu {
   label: string;
   active: string;
   href: string;
-  subMenus?: SubMenu[]; 
+  subMenus?: SubMenu[];
 }
 export const sideMenus: SideMenu[] = [
- 
   {
     src: "/icons/sidemenus/user_black.png",
     label: "User",
     active: "/icons/sidemenus/user_white.png",
     href: "/users",
+  },
+
+  {
+    src: "/icons/sidemenus/user_black.png",
+    label: "Position",
+    active: "/icons/sidemenus/user_white.png",
+    href: "/positions",
   },
   {
     src: "/icons/sidemenus/order_black.png",
