@@ -30,7 +30,7 @@ import UpdatePosition from "./components/UpdatePosition";
 import { errorHandler } from "utils/ErrorHandler";
 import Image from "next/image";
 
-// Dynamic PositionThreeDotOptions function - exactly like User
+
 const PositionThreeDotOptions = (isActive: boolean): ThreeDotMenuOptionType[] => [
   {
     key: "edit",
@@ -114,7 +114,7 @@ const PositionList = () => {
     );
   }, [Positions, search]);
 
-  // Fixed handleOnClickMenuItem - exactly like User page
+ 
   const handleOnClickMenuItem = async (
     key: string,
     id: number,
