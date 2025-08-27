@@ -5,21 +5,28 @@ import { CreatePositionAPIReq, UpdatePositionAPIReq } from "./PositionAPIReq";
 const apiName = "/positions";
 
 export function getList(params?: any) {
-  return AppAPI.get<PositionListAPIRes[]>(apiName, {
+  return AppAPI.get(apiName, {
     params: params,
   });
 }
+
 export function create(data: CreatePositionAPIReq) {
-  return AppAPI.post<CreatePositionAPIRes>(apiName, data);
+  return AppAPI.post(apiName, data);
 }
 
 export function update(id: number, data: UpdatePositionAPIReq) {
-  return AppAPI.put<UpdatePositionAPIRes>(`${apiName}/${id}`, data);
+  return AppAPI.put(`${apiName}/${id}`, data);
 }
+
 export function getById(id: number) {
-  return AppAPI.get<PositionDetailsAPIRes>(`${apiName}/${id}`);
+  return AppAPI.get(`${apiName}/${id}`);
 }
 
 export function deleteById(id: number) {
-  return AppAPI.delete<DeletePositionAPIRes>(`${apiName}/${id}`);
+  return AppAPI.delete(`${apiName}/${id}`);
+}
+
+// Add the toggleStatus function
+export function toggleStatus(id: number, isActive: boolean) {
+  return AppAPI.patch<{ id: number; message: string; is_active: boolean }>(`/positions/${id}/status`, { is_active: isActive });
 }

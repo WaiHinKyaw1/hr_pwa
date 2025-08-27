@@ -28,8 +28,10 @@ import SearchIcon from "@mui/icons-material/Search";
 import CreatePosition from "./components/CreatePosition";
 import UpdatePosition from "./components/UpdatePosition";
 import { errorHandler } from "utils/ErrorHandler";
+import Image from "next/image";
 
-const PositionMenuOptions: ThreeDotMenuOptionType[] = [
+// Dynamic PositionThreeDotOptions function - exactly like User
+const PositionThreeDotOptions = (isActive: boolean): ThreeDotMenuOptionType[] => [
   {
     key: "edit",
     label: "Edit",
@@ -37,10 +39,9 @@ const PositionMenuOptions: ThreeDotMenuOptionType[] = [
   },
   {
     key: "activation",
-    label: "Active",
-    iconSrc: "/icons/true.png",
+    label: isActive ? "Inactive" : "Active",
+    iconSrc: isActive ? "/icons/inActive.png" : "/icons/true.png",
   },
-  // No reset-password option
 ];
 
 const tableHeaderData: TableHeaderDataType[] = [
@@ -110,15 +111,38 @@ const PositionList = () => {
     const keyword = search.toLowerCase();
     return Positions.filter((position) =>
       position.name.toLowerCase().includes(keyword) 
-    // || position.id.toString().includes(keyword)
     );
   }, [Positions, search]);
 
-  const handleOnClickMenuItem = (key: string, id: number) => {
+  // Fixed handleOnClickMenuItem - exactly like User page
+  const handleOnClickMenuItem = async (
+    key: string,
+    id: number,
+    isActive: boolean
+  ) => {
     if (key === "edit") {
       setUpdateForm({ open: true, id });
     } else if (key === "activation") {
-      // Handle activation/deactivation toggle
+      try {
+        setOverlayLoading(true);
+        const response = await PositionAPI.toggleStatus(id, !isActive);
+        await mutate(
+          (data) =>
+            data?.map((p) =>
+              p.id === id ? { ...p, is_active: !p.is_active } : p
+            ),
+          { revalidate: false }
+        );
+        setSnackbar({
+          open: true,
+          text: response.data.message,
+          type: "success",
+        });
+      } catch (error) {
+        errorHandler(error);
+      } finally {
+        setOverlayLoading(false);
+      }
     }
   };
 
@@ -186,18 +210,34 @@ const PositionList = () => {
           totalLength={tableData?.length}
           openLoading={showTableLoading}
           page={page}
-          onChangePage={(newPage) => setPage(newPage)}
+          onChangePage={(newPage: number) => setPage(newPage)}
         >
           {paginatedData.map((rowData, index) => (
             <TableRow key={rowData.id}>
               <TableCell align="right">{getTableRowNo(page, index)}</TableCell>
               <TableCell>{rowData.name}</TableCell>
-              <TableCell>{rowData.is_active ? "Active" : "Inactive"}</TableCell>
+              <TableCell>
+                {rowData.is_active ? (
+                  <Image
+                    src="/icons/true.png"
+                    alt="Active"
+                    width={20}
+                    height={20}
+                  />
+                ) : (
+                  <Image
+                    src="/icons/inActive.png"
+                    alt="Inactive"
+                    width={20}
+                    height={20}
+                  />
+                )}
+              </TableCell>
               <TableCell>
                 <ThreeDotMenu
-                  options={PositionMenuOptions}
+                  options={PositionThreeDotOptions(rowData.is_active)}
                   onClickMenuItem={(key) =>
-                    handleOnClickMenuItem(key, rowData.id)
+                    handleOnClickMenuItem(key, rowData.id, rowData.is_active)
                   }
                 />
               </TableCell>
