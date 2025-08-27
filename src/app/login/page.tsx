@@ -9,20 +9,28 @@ import {
   OutlinedInput,
   Typography,
   FormHelperText,
+  InputAdornment,
+  IconButton,
 } from "@mui/material";
 import { SnackbarDataType, SnackbarMessage } from "app/components/Message";
 import { useRouter } from "next/navigation";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { OverlayLoading } from "app/components/Loading";
-interface IFormInput{
-    username: string;
-    password: string
+import { Visibility, VisibilityOff } from "@mui/icons-material";
+interface IFormInput {
+  username: string;
+  password: string;
 }
 const LoginPage = () => {
   const router = useRouter();
   const [openOverlayLoading, setOpenOverlayLoading] = useState<boolean>(false);
   const [snackbar, setSnackbar] = useState<SnackbarDataType>();
-    const {control, handleSubmit, formState: {errors}} = useForm<IFormInput>();
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<IFormInput>();
+  const [showPassword, setShowPassword] = useState<boolean>(false);
   const onSubmit: SubmitHandler<IFormInput> = async (formData) => {
     console.log(formData);
     try {
@@ -51,6 +59,7 @@ const LoginPage = () => {
       console.log(error);
     }
   };
+  const handleClickShowPassword = () => setShowPassword((prev) => !prev);
   return (
     <Box
       sx={{
@@ -104,26 +113,36 @@ const LoginPage = () => {
             rules={{ required: true }}
             render={({ field }) => (
               <OutlinedInput
-                type="password"
+                type={showPassword ? "text" : "password"}
                 placeholder="Enter Your Password"
                 value={field.value || ""}
                 onChange={(e) => field.onChange(e.target.value)}
                 error={!!errors["password"]}
+                endAdornment={
+                  <InputAdornment position="end">
+                    <IconButton onClick={handleClickShowPassword} edge="end">
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                }
               />
             )}
           />
           {errors.password && (
             <FormHelperText>Password is required</FormHelperText>
           )}
-        </FormControl> 
+        </FormControl>
 
         <Button type="submit" variant="contained" color="primary">
-         Login
+          Login
         </Button>
       </Box>
-       {openOverlayLoading ? <OverlayLoading/> : null}
+      {openOverlayLoading ? <OverlayLoading /> : null}
       <Box>
-        <SnackbarMessage snackbar={snackbar} handleOnClose={() => setSnackbar({ open: false })} />
+        <SnackbarMessage
+          snackbar={snackbar}
+          handleOnClose={() => setSnackbar({ open: false })}
+        />
       </Box>
     </Box>
   );
