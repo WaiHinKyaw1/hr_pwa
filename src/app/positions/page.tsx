@@ -1,6 +1,12 @@
 "use client";
 
-import { TableCell, TableRow } from "@mui/material";
+import {
+  TableCell,
+  TableRow,
+  Box,
+  InputAdornment,
+  OutlinedInput,
+} from "@mui/material";
 import React, { useMemo, useState } from "react";
 import useSWR from "swr";
 import {
@@ -18,6 +24,7 @@ import { PositionAPI, PositionDetailsAPIRes, PositionListAPIRes } from "api";
 import { getTableRowNo, paginateArr } from "utils";
 import PageWrapper from "app/components/Page/PageWrapper";
 import { ThreeDotMenuOptionType } from "app/components";
+import SearchIcon from "@mui/icons-material/Search";
 import CreatePosition from "./components/CreatePosition";
 import UpdatePosition from "./components/UpdatePosition";
 import { errorHandler } from "utils/ErrorHandler";
@@ -77,6 +84,7 @@ const PositionList = () => {
   }>({ open: false });
 
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
   const [openOverlayLoading, setOverlayLoading] = useState(false);
   const [snackbar, setSnackbar] = useState<SnackbarDataType>({
     open: false,
@@ -98,8 +106,13 @@ const PositionList = () => {
   });
 
   const tableData = useMemo(() => {
-    return Positions || [];
-  }, [Positions]);
+    if (!Positions) return [];
+    const keyword = search.toLowerCase();
+    return Positions.filter((position) =>
+      position.name.toLowerCase().includes(keyword) 
+    // || position.id.toString().includes(keyword)
+    );
+  }, [Positions, search]);
 
   const handleOnClickMenuItem = (key: string, id: number) => {
     if (key === "edit") {
@@ -122,10 +135,13 @@ const PositionList = () => {
     }
   };
 
-  const handleOnUpdateSuccess = async (updatedPosition: PositionDetailsAPIRes) => {
+  const handleOnUpdateSuccess = async (
+    updatedPosition: PositionDetailsAPIRes
+  ) => {
     try {
       await mutate(
-        (data) => data?.map((d) => (d.id == updatedPosition.id ? updatedPosition : d)),
+        (data) =>
+          data?.map((d) => (d.id == updatedPosition.id ? updatedPosition : d)),
         { revalidate: false }
       );
     } catch (error) {
@@ -152,6 +168,19 @@ const PositionList = () => {
           <PageContentHeaderText>Position Listing</PageContentHeaderText>
           <AddButton onClick={() => setCreateForm({ open: true })} />
         </PageContentHeaderBar>
+        <Box sx={{ width: "250px", mb: 2 }}>
+          <OutlinedInput
+            fullWidth
+            placeholder="Search..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            startAdornment={
+              <InputAdornment position="start">
+                <SearchIcon />
+              </InputAdornment>
+            }
+          />
+        </Box>
         <Table
           headerData={tableHeaderData}
           totalLength={tableData?.length}
