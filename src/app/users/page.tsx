@@ -238,14 +238,14 @@ const UserList = () => {
               <TableCell align="center">
                 {rowData.is_active ? (
                   <Image
-                    src="/icons/true.png"
+                    src="/icons/active.png"
                     alt="active"
                     width={16}
                     height={16}
                   />
                 ) : (
                   <Image
-                    src="/icons/inActive.png"
+                    src="/icons/inactive.png"
                     alt="inActive"
                     width={16}
                     height={16}

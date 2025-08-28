@@ -42,7 +42,7 @@ const PositionThreeDotOptions = (
   {
     key: "activation",
     label: isActive ? "Inactive" : "Active",
-    iconSrc: isActive ? "/icons/inActive.png" : "/icons/true.png",
+    iconSrc: isActive ? "/icons/inactive.png" : "/icons/active.png",
   },
 ];
 
@@ -227,28 +227,28 @@ const PositionList = () => {
             >
               {paginatedData.map((rowData, index) => (
                 <TableRow key={rowData.id}>
-                  <TableCell align="right" sx={{py: 0.5}}>
+                  <TableCell align="right" sx={{py: 1}}>
                     {getTableRowNo(page, index)}
                   </TableCell>
-                  <TableCell sx={{py: 0.5}}>{rowData.name}</TableCell>
-                  <TableCell sx={{py: 0.5}}>
+                  <TableCell sx={{py: 1}}>{rowData.name}</TableCell>
+                  <TableCell sx={{py: 1}}>
                     {rowData.is_active ? (
                       <Image
-                        src="/icons/true.png"
+                        src="/icons/active.png"
                         alt="Active"
                         width={20}
                         height={20}
                       />
                     ) : (
                       <Image
-                        src="/icons/inActive.png"
+                        src="/icons/inactive.png"
                         alt="Inactive"
                         width={20}
                         height={20}
                       />
                     )}
                   </TableCell>
-                  <TableCell sx={{py: 0.5}}>
+                  <TableCell sx={{py: 1}}>
                     <ThreeDotMenu
                       options={PositionThreeDotOptions(rowData.is_active)}
                       onClickMenuItem={(key) =>

@@ -67,8 +67,8 @@ const SideMenu = ({ open, setOpen }: Props) => {
     >
       <Box>
         {/* Logo */}
-        <Box sx={{ marginX: "auto", width: "fit-content" }}>
-          <Image src="/images/logo.png" alt="logo" width={100} height={100} />
+        <Box sx={{ marginX: "auto", width: "fit-content", mt:2, mb:1.5 }}>
+          <Image src="/images/logo.png" alt="logo" width={80} height={80} />
         </Box>
 
         {/* Search Input */}

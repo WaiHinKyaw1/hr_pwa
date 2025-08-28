@@ -15,7 +15,7 @@ export default function PageContentHeaderBar({ children }: PageContentHeaderBarP
       position={"sticky"}
       top={0}
       zIndex={1000}
-      bgcolor={"#fff"}
+      bgcolor={"transparent"}
       py={1}
     >
       {children}

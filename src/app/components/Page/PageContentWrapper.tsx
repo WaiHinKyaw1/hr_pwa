@@ -10,7 +10,7 @@ export default function PageContentWrapper({ children }: PageContentWrapperProps
     <Box
       padding={0}
       sx={{
-        height: "87vh",
+        height: "85vh",
         margin: 1,
         borderRadius: 1,
         overflow: "auto",
@@ -18,7 +18,7 @@ export default function PageContentWrapper({ children }: PageContentWrapperProps
         backgroundColor: "#fff",
         boxShadow: 3, // Levels 0–24
         px: 2,
-        pb: 1
+        pb: 1,
       }}
     >
       {children}
