@@ -48,7 +48,7 @@ export const ThreeDotOptions = (isActive: boolean): ThreeDotMenuOptionType[] => 
   {
     key: "activation",
     label: isActive ? "Inactive" : "Active", 
-    iconSrc: isActive ? "/icons/inActive.png" : "/icons/true.png",
+    iconSrc: isActive ? "/icons/inactive.png" : "/icons/active.png",
   },
   {
     key: "reset-password",
