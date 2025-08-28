@@ -26,7 +26,7 @@ import { SnackbarDataType } from "../Message";
 import { AuthAPI } from "api/Auth";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import Profile from "../Profile";
-import { Loading, OverlayLoading } from "../Loading";
+import { OverlayLoading } from "../Loading";
 interface PageHeaderProps {
   children?: ReactNode;
   title?: string;
