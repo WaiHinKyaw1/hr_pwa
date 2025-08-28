@@ -34,7 +34,7 @@ export default function SnackbarMessage({ snackbar, handleOnClose }: SnackbarMes
         onClose={handleClose}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
       >
-        <Alert onClose={handleClose} severity={snackbar.type} sx={{ width: "300px" }}>
+        <Alert onClose={handleClose} severity={snackbar.type}  sx={{ width: "fit-content", display: "inline-flex" }}>
           {snackbar?.text}
         </Alert>
       </Snackbar>
