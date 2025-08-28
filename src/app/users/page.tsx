@@ -194,7 +194,6 @@ const UserList = () => {
   );
 
   const showTableLoading = gettingUsers;
-
   return (
     <PageWrapper
       openOverlayLoading={openOverlayLoading}

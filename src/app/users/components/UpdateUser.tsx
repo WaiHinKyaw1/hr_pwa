@@ -47,7 +47,7 @@ const UpdateUser = ({
   });
 
   const {
-    data: User,
+    data: user,
     isLoading: isLoadingUser,
     mutate,
   } = useSWR(
@@ -83,21 +83,21 @@ const UpdateUser = ({
     });
   });
   useEffect(() => {
-    if (User) {
+    if (user) {
       reset({
-        name: User.name,
-        userName: User.username,
-        email: User.email,
-        gender: Genders.find((gender) => gender.value === User.gender),
+        name: user.name,
+        userName: user.username,
+        email: user.email,
+        gender: Genders.find((gender) => gender.value === user.gender),
         userRole: UserRoles.find(
-          (userRole) => userRole.value === User.user_role
+          (userRole) => userRole.value === user.user_role
         ),
-        position: User.position,
-        address: User.address,
-        phone: User.phone,
+        position: user.position,
+        address: user.address,
+        phone: user.phone,
       });
     }
-  }, [User, reset]);
+  }, [user, reset]);
 
   const onSubmit: SubmitHandler<IFormInput> = async (formData) => {
     try {

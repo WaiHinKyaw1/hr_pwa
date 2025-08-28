@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { OverlayLoading } from "app/components/Loading";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
+import InstallPWAButton from "app/components/InstallPWAButton";
 interface IFormInput {
   username: string;
   password: string;
@@ -70,6 +71,9 @@ const LoginPage = () => {
         backgroundColor: "#f5f5f5",
       }}
     >
+      <Box sx={{ position: "absolute", top: 16, right: 16 }}>
+        <InstallPWAButton/>
+      </Box>
       <Box
         component="form"
         onSubmit={handleSubmit(onSubmit)}
