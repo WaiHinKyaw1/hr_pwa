@@ -14,28 +14,28 @@ export interface SideMenu {
 }
 export const sideMenus: SideMenu[] = [
   {
-    src: "/icons/sidemenus/user_black.png",
+    src: "/icons/sidemenus/user.png",
     label: "User",
-    active: "/icons/sidemenus/user_white.png",
+    active: "/icons/sidemenus/user.png",
     href: "/users",
   },
 
   {
-    src: "/icons/sidemenus/user_black.png",
+    src: "/icons/sidemenus/position.png",
     label: "Position",
-    active: "/icons/sidemenus/user_white.png",
+    active: "/icons/sidemenus/position.png",
     href: "/positions",
   },
   {
-    src: "/icons/sidemenus/order_black.png",
+    src: "/icons/sidemenus/attendance.png",
     label: "Attendance",
-    active: "/icons/sidemenus/order_white.png",
+    active: "/icons/sidemenus/attendance.png",
     href: "/attendances",
   },
   {
-    src: "/icons/sidemenus/order_black.png",
+    src: "/icons/sidemenus/attendance_list.png",
     label: "Attendance List",
-    active: "/icons/sidemenus/order_white.png",
+    active: "/icons/sidemenus/attendance_list.png",
     href: "/attendances",
   },
 ];

@@ -77,7 +77,7 @@ const SideMenuItem = ({ menu, handleToggle, openMenu, setOpen }: Props) => {
             backgroundColor: "transparent",
           }}
         >
-          <Image src={isParentOrChildActive ? menu.active : menu.src} alt={menu.label} width={20} height={20} />
+          <Image src={isParentOrChildActive ? menu.active : menu.src} alt={menu.label} width={30} height={30} />
         </div>
 
         <ListItemText
