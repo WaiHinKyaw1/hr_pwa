@@ -85,7 +85,7 @@ const LoginPage = () => {
           left: 0,
           width: "100vw",
           height: "100vh",
-          backgroundImage: "url('/images/background.png')",
+          backgroundImage: "url('/images/login_background.png')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
