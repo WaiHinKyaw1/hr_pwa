@@ -27,6 +27,7 @@ import { AuthAPI } from "api/Auth";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import Profile from "../Profile";
 import { OverlayLoading } from "../Loading";
+import { usePWAInstall } from "hooks/usePWAInstall";
 interface PageHeaderProps {
   children?: ReactNode;
   title?: string;
@@ -46,6 +47,7 @@ const OPTIONS = [
     icon: "images/change_pass.png",
   },
   { label: "Logout", key: "logout", icon: "images/logout.png" },
+  { label: "Install", key: "install", icon: "images/download.png" },
 ];
 const ITEM_HEIGHT = 48;
 const PageHeading = ({
@@ -66,6 +68,7 @@ const PageHeading = ({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [snackbar, setSnackbar] = useState<SnackbarDataType>({ open: false });
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const { isInstalled, triggerInstall } = usePWAInstall();
   const handleToggle = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
@@ -230,6 +233,7 @@ const PageHeading = ({
           }}
         >
           {OPTIONS.map((option) => (
+            
             <MenuItem
               key={option.label}
               onClick={() => {
@@ -237,6 +241,9 @@ const PageHeading = ({
                 if (option.key === "logout") setLogoutConfirm(true);
                 if (option.key === "profile") setProfile(true);
                 if (option.key === "change_password") setChangePassword(true);
+                if (option.key === "install") {
+                  if (!isInstalled) triggerInstall();
+                }
               }}
             >
               <Stack direction="row" alignItems="center" spacing={1}>
@@ -252,7 +259,6 @@ const PageHeading = ({
           ))}
         </Menu>
       </Box>
-
       <SideMenu open={openSideMenu} setOpen={setOpenSideMenu} />
       {logoutConfirm && (
         <LogoutConfirmation

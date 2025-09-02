@@ -1,77 +1,31 @@
 "use client";
-
-import { useEffect, useState } from "react";
+import ArrowCircleDownIcon from "@mui/icons-material/ArrowCircleDown";
+import { usePWAInstall } from "hooks/usePWAInstall";
 
 export default function InstallPWAButton() {
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [showButton, setShowButton] = useState(false);
+  const { isInstalled, deferredPrompt, triggerInstall } = usePWAInstall();
 
-  useEffect(() => {
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
-    const isInstalledBefore = localStorage.getItem("pwaInstalled") === "true";
-
-    if (!isStandalone && !isInstalledBefore) {
-      setShowButton(true);
-    }
-
-    // Listen for beforeinstallprompt
-    const handler = (e: any) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-      setShowButton(true);
-    };
-    window.addEventListener("beforeinstallprompt", handler);
-
-    // Listen for appinstalled event
-    const handleAppInstalled = () => {
-      console.log("PWA installed ✅");
-      setShowButton(false);
-      localStorage.setItem("pwaInstalled", "true");
-    };
-    window.addEventListener("appinstalled", handleAppInstalled);
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handler);
-      window.removeEventListener("appinstalled", handleAppInstalled);
-    };
-  }, []);
-
-  const handleInstallClick = async () => {
-    if (!deferredPrompt) {
-      alert("This browser does not support installing this app.");
-      return;
-    }
-
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-
-    if (outcome === "accepted") {
-      console.log("User installed app");
-      setShowButton(false);
-      localStorage.setItem("pwaInstalled", "true");
-    } else {
-      console.log("User cancelled install");
-    }
-
-    setDeferredPrompt(null);
-  };
-
-  if (!showButton) return null;
+  if (!deferredPrompt || isInstalled) return null;
 
   return (
     <button
-      onClick={handleInstallClick}
-        style={{
-            padding: "8px 16px",
-            fontSize: "14px",
-            cursor: "pointer",
-            borderRadius: "4px",
-            border: "none",
-            backgroundColor: "#385679ff",
-            color: "#fff",
-        }}
+      onClick={triggerInstall}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        padding: "10px 15px",
+        fontSize: "14px",
+        fontWeight: 500,
+        cursor: "pointer",
+        borderRadius: "999px",
+        border: "none",
+        background: "linear-gradient(90deg, #1d3d63, #3b82f6)",
+        color: "#fff",
+        boxShadow: "0 4px 10px rgba(0,0,0,0.15)",
+      }}
     >
-    Install App
+      <ArrowCircleDownIcon /> Install App
     </button>
   );
 }
