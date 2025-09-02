@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en">
        <head>
-        <link rel="manifest " href="/manifest.json" />
+        <link rel="manifest" href="/manifest.json"/>
         <link rel="icon" href="/icons/attendance192.png" sizes="192x192" />
       </head>
       <body className={`${raleway.variable}`}>

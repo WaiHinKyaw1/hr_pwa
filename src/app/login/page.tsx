@@ -85,7 +85,7 @@ const LoginPage = () => {
           left: 0,
           width: "100vw",
           height: "100vh",
-          backgroundImage: "url('/images/background.png')",
+          backgroundImage: "url('/images/login_background.png')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
@@ -332,7 +332,7 @@ const LoginPage = () => {
             variant="caption"
             sx={{ 
               color: "rgba(0, 0, 0, 0.6)", 
-              fontSize: { xs: "13px", sm: "14px" },
+              fontSize: { xs: "13px", sm: "14px", md: "16px"  },
               textShadow: "0 1px 2px rgba(255, 255, 255, 0.5)",
               lineHeight: 1.2,
               fontWeight: 500
